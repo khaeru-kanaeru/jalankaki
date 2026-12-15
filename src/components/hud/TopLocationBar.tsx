@@ -19,6 +19,7 @@ interface TopLocationBarProps {
   connectionStatus: ConnectionStatus;
   mission: RoomMission | null;
   onOpenRoomModal: () => void;
+  compact?: boolean;
 }
 
 export const TopLocationBar: React.FC<TopLocationBarProps> = ({
@@ -30,6 +31,7 @@ export const TopLocationBar: React.FC<TopLocationBarProps> = ({
   connectionStatus,
   mission,
   onOpenRoomModal,
+  compact = false,
 }) => {
   const normHeading = Math.round(normalizeHeading(heading));
   const cardinal = compassCardinal(normHeading);
@@ -56,11 +58,25 @@ export const TopLocationBar: React.FC<TopLocationBarProps> = ({
   }
 
   return (
-    <div className="pointer-events-none fixed top-4 left-4 z-20 flex flex-col gap-2 max-w-[min(430px,calc(100vw-190px))]">
+    <div
+      className={`pointer-events-none fixed z-20 flex flex-col gap-1.5 ${
+        compact
+          ? 'top-3 left-3 max-w-[calc(100vw-142px)]'
+          : 'top-4 left-4 max-w-[min(430px,calc(100vw-190px))]'
+      }`}
+    >
       {/* Primary Brand & Live Location Strip */}
-      <div className="pointer-events-auto rounded-2xl bg-slate-900/88 border border-white/15 px-4 py-2.5 shadow-xl">
-        <div className="flex items-center justify-between gap-4">
-          <span className="font-display text-base font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
+      <div
+        className={`pointer-events-auto rounded-2xl bg-slate-900/88 border border-white/15 shadow-xl ${
+          compact ? 'px-3 py-2' : 'px-4 py-2.5'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2.5">
+          <span
+            className={`font-display font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 ${
+              compact ? 'text-sm' : 'text-base'
+            }`}
+          >
             StreetWalk 3D
           </span>
           <button

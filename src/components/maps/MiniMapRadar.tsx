@@ -15,6 +15,7 @@ interface MiniMapRadarProps {
   remotePlayers: PlayerState[];
   checkpoints: MissionCheckpoint[];
   onOpenWorldMap: () => void;
+  compact?: boolean;
 }
 
 export const MiniMapRadar: React.FC<MiniMapRadarProps> = ({
@@ -24,13 +25,14 @@ export const MiniMapRadar: React.FC<MiniMapRadarProps> = ({
   remotePlayers,
   checkpoints,
   onOpenWorldMap,
+  compact = false,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
 
-  const size = 148;
+  const size = compact ? 104 : 148;
   const cx = size / 2;
   const cy = size / 2;
-  const maxRadiusPx = 56;
+  const maxRadiusPx = compact ? 38 : 56;
   const radarRangeM = 320;
 
   // Map a geo coordinate relative to player into radar SVG coords (player faces UP!)
@@ -47,7 +49,11 @@ export const MiniMapRadar: React.FC<MiniMapRadarProps> = ({
   };
 
   return (
-    <div className="pointer-events-auto fixed top-4 right-4 z-20 flex flex-col items-end gap-2">
+    <div
+      className={`pointer-events-auto fixed z-20 flex flex-col items-end gap-2 ${
+        compact ? 'top-3 right-3' : 'top-4 right-4'
+      }`}
+    >
       <div className="rounded-2xl bg-slate-900/86 border border-white/15 shadow-xl overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-white/10">
           <button
@@ -77,21 +83,21 @@ export const MiniMapRadar: React.FC<MiniMapRadarProps> = ({
               className="block rounded-full bg-slate-950/90 border border-white/10"
             >
               {/* Concentric distance rings */}
-              <circle cx={cx} cy={cy} r={20} fill="none" stroke="rgba(148,163,184,0.16)" />
-              <circle cx={cx} cy={cy} r={40} fill="none" stroke="rgba(148,163,184,0.16)" />
-              <circle cx={cx} cy={cy} r={60} fill="none" stroke="rgba(148,163,184,0.22)" />
+              <circle cx={cx} cy={cy} r={maxRadiusPx * 0.36} fill="none" stroke="rgba(148,163,184,0.16)" />
+              <circle cx={cx} cy={cy} r={maxRadiusPx * 0.72} fill="none" stroke="rgba(148,163,184,0.16)" />
+              <circle cx={cx} cy={cy} r={maxRadiusPx * 1.07} fill="none" stroke="rgba(148,163,184,0.22)" />
 
               {/* Field-of-view heading cone facing straight up */}
               <path
-                d={`M ${cx} ${cy} L ${cx - 26} ${cy - 54} A 60 60 0 0 1 ${cx + 26} ${cy - 54} Z`}
+                d={`M ${cx} ${cy} L ${cx - maxRadiusPx * 0.46} ${cy - maxRadiusPx * 0.96} A ${maxRadiusPx * 1.07} ${maxRadiusPx * 1.07} 0 0 1 ${cx + maxRadiusPx * 0.46} ${cy - maxRadiusPx * 0.96} Z`}
                 fill="rgba(37, 99, 235, 0.22)"
               />
 
               {/* Available Street View road links */}
               {links.map((link, idx) => {
                 const relRad = toRad(link.heading - heading);
-                const x2 = cx + Math.sin(relRad) * 44;
-                const y2 = cy - Math.cos(relRad) * 44;
+                const x2 = cx + Math.sin(relRad) * (maxRadiusPx * 0.78);
+                const y2 = cy - Math.cos(relRad) * (maxRadiusPx * 0.78);
                 return (
                   <line
                     key={`${link.pano}-${idx}`}
@@ -109,8 +115,8 @@ export const MiniMapRadar: React.FC<MiniMapRadarProps> = ({
               {/* North compass tick rotated relative to heading */}
               {(() => {
                 const northRad = toRad(-heading);
-                const nx = cx + Math.sin(northRad) * 65;
-                const ny = cy - Math.cos(northRad) * 65;
+                const nx = cx + Math.sin(northRad) * (maxRadiusPx + 8);
+                const ny = cy - Math.cos(northRad) * (maxRadiusPx + 8);
                 return (
                   <text
                     x={nx}

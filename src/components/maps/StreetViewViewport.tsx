@@ -957,7 +957,8 @@ export const StreetViewViewport: React.FC<StreetViewViewportProps> = ({
         }
 
         // 3. True 2.5D/3D free-roam locomotion inside the static perspective street environment!
-        const targetSpeed = isMovingNow ? (sprint ? 7.0 : 3.9) : 0;
+        const analogScale = Math.max(0.35, Math.min(1, mag));
+        const targetSpeed = isMovingNow ? (sprint ? 7.0 : 3.9) * analogScale : 0;
         pov.worldSpeed += (targetSpeed - pov.worldSpeed) * (1 - Math.exp(-9 * dt));
 
         if (isMovingNow) {
@@ -1130,25 +1131,40 @@ export const StreetViewViewport: React.FC<StreetViewViewportProps> = ({
     };
   }, [povRef, virtualInputRef]);
 
-  // Smooth 360° perspective camera look-around drag surface
-  const dragRef = useRef<{ active: boolean; x: number; y: number; lastTs: number }>({
+  // Smooth multi-touch 360° perspective camera look-around drag surface
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    x: number;
+    y: number;
+    lastTs: number;
+  }>({
     active: false,
+    pointerId: null,
     x: 0,
     y: 0,
     lastTs: 0,
   });
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (inputLocked) return;
+    if (inputLocked || dragRef.current.active) return;
     camVelHeadingRef.current = 0;
     camVelPitchRef.current = 0;
     lastManualDragTsRef.current = performance.now();
-    dragRef.current = { active: true, x: e.clientX, y: e.clientY, lastTs: performance.now() };
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      lastTs: performance.now(),
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active || inputLocked) return;
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId || inputLocked) {
+      return;
+    }
     const now = performance.now();
     const dtSec = Math.max(0.008, (now - dragRef.current.lastTs) / 1000);
     const dx = e.clientX - dragRef.current.x;
@@ -1167,7 +1183,9 @@ export const StreetViewViewport: React.FC<StreetViewViewportProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current.pointerId !== e.pointerId) return;
     dragRef.current.active = false;
+    dragRef.current.pointerId = null;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {

@@ -84,7 +84,13 @@ export default function App() {
   const [cameraMode, setCameraMode] = useState<CameraMode>('third-person');
   const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>('balanced');
   const [muted, setMuted] = useState<boolean>(false);
-  const [showOnScreenPad, setShowOnScreenPad] = useState<boolean>(false);
+  const [showOnScreenPad, setShowOnScreenPad] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth < 768 ||
+      window.matchMedia?.('(pointer: coarse)').matches === true
+    );
+  });
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [localEmote, setLocalEmote] = useState<EmoteId>('none');
 
@@ -497,6 +503,7 @@ export default function App() {
               connectionStatus={mp.status}
               mission={mp.mission}
               onOpenRoomModal={() => setMultiplayerOpen(true)}
+              compact={showOnScreenPad}
             />
 
             <MiniMapRadar
@@ -506,6 +513,7 @@ export default function App() {
               remotePlayers={mp.remotePlayers}
               checkpoints={mp.mission?.checkpoints ?? []}
               onOpenWorldMap={() => setWorldMapOpen(true)}
+              compact={showOnScreenPad}
             />
           </>
         )}
@@ -517,11 +525,15 @@ export default function App() {
           </div>
         )}
 
-        {/* Optional On-Screen D-Pad / Joystick */}
+        {/* Mobile Mode (Mode HP): 360° Virtual Analog Stick + Jump/Sprint/Camera Actions */}
         <OnScreenControls
-          visible={showOnScreenPad && !dockCollapsed && !anyModalOpen}
+          visible={showOnScreenPad && !dockCollapsed && !anyModalOpen && !chatOpen}
+          cameraMode={cameraMode}
           virtualInputRef={virtualInputRef}
           onJump={() => svControllerRef.current?.triggerJump()}
+          onToggleCameraMode={() =>
+            setCameraMode((m) => (m === 'third-person' ? 'first-person' : 'third-person'))
+          }
         />
 
         {/* Subtle Open-World Keyboard Hint (bottom-left, hidden when chat or pad is open) */}
@@ -576,7 +588,17 @@ export default function App() {
             });
           }}
           showOnScreenPad={showOnScreenPad}
-          onToggleOnScreenPad={() => setShowOnScreenPad((v) => !v)}
+          onToggleOnScreenPad={() => {
+            setShowOnScreenPad((v) => {
+              const next = !v;
+              showToast(
+                next
+                  ? 'Mode HP aktif: gunakan analog kiri untuk jalan & geser layar kanan untuk putar 360°.'
+                  : 'Mode HP dimatikan (kontrol keyboard WASD aktif).'
+              );
+              return next;
+            });
+          }}
           activeEmote={localEmote}
           onTriggerEmote={triggerEmote}
           chatOpen={chatOpen}

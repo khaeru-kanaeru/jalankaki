@@ -4,10 +4,10 @@ import {
   ChevronUp,
   Eye,
   Flag,
-  Gamepad2,
   Globe,
   MessageSquare,
   SlidersHorizontal,
+  Smartphone,
   Smile,
   UserRound,
   Users,
@@ -80,7 +80,11 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   };
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
+    <div
+      className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[96vw] ${
+        showOnScreenPad ? 'bottom-2.5' : 'bottom-4'
+      }`}
+    >
       {/* Expandable Emote Strip */}
       {!collapsed && subMenu === 'emotes' && (
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-slate-900/92 border border-white/15 px-3 py-2 shadow-2xl">
@@ -151,8 +155,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
             }`}
           >
-            <Gamepad2 className="h-3.5 w-3.5" />
-            <span>Tombol Layar</span>
+            <Smartphone className="h-3.5 w-3.5" />
+            <span>Mode HP (Analog)</span>
           </button>
 
           <span className="text-[11px] text-slate-400 hidden sm:inline whitespace-nowrap">
@@ -283,6 +287,20 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 ({unreadChatCount})
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleOnScreenPad}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              showOnScreenPad
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-100'
+            }`}
+            title="Aktifkan/Matikan Mode HP dengan Analog"
+          >
+            <Smartphone className="h-4 w-4" />
+            <span>Mode HP</span>
           </button>
 
           <button
