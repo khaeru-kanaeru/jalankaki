@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-saved StreetWalk 3D player profile, active streetwear avatar configuration, and exploration totals.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "avatar": {
+          "type": "object",
+          "description": "Active 3D streetwear avatar configuration map"
+        },
+        "totalCheckpoints": {
+          "type": "integer",
+          "description": "Total mission checkpoints captured"
+        },
+        "totalSteps": {
+          "type": "integer",
+          "description": "Total Street View steps walked"
+        },
+        "visitedCount": {
+          "type": "integer",
+          "description": "Count of distinct cities/areas visited"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatar",
+        "totalCheckpoints",
+        "totalSteps",
+        "visitedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AvatarPreset": {
+      "title": "AvatarPreset",
+      "description": "Named streetwear character customization preset saved under a user profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "avatar": {
+          "type": "object",
+          "description": "3D streetwear avatar configuration map"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "avatar",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only player profile, active streetwear outfit, and cumulative exploration stats."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/AvatarPreset" },
+      "description": "Owner-only collection of saved 3D streetwear character outfit presets."
+    }
+  }
+}

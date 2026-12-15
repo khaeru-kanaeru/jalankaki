@@ -1,0 +1,6 @@
+{
+  "name": "StreetWalk 3D",
+  "description": "Game open-world 3D ringan di browser berbasis Google Street View 360° dengan karakter streetwear 3D yang bisa dikustomisasi, peta dunia interaktif, dan multiplayer real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
